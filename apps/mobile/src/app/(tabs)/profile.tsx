@@ -1,4 +1,7 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { Alert } from 'react-native';
+import { useToken } from '../../context/AuthContext';
+import { api } from '../../services/api';
 
 const COLORS = {
   indigo: '#2F2D51',
@@ -9,22 +12,54 @@ const COLORS = {
 };
 
 export default function ProfileScreen() {
+  const { userToken, logout } = useToken();
+
+  const handleLogout = async () => {
+    if (!userToken) return;
+    Alert.alert('Sign out', 'Do you want to sign out?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign out',
+        onPress: async () => {
+          try {
+            await api.clearTokens();
+          } catch (e) {
+            console.warn(e);
+          }
+          await logout();
+        },
+      },
+    ]);
+  };
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.avatar}>
         <Text style={styles.avatarText}>?</Text>
       </View>
       <Text style={styles.title}>Guest</Text>
-      <Text style={styles.subtitle}>Sign in to sync your votes</Text>
+      <Text style={styles.subtitle}>
+        {userToken ? 'Signed in (beta)' : 'Not signed in'}
+      </Text>
 
       <View style={styles.card}>
-        <Text style={styles.cardLabel}>Votes cast</Text>
-        <Text style={styles.cardValue}>0</Text>
+        <Text style={styles.cardLabel}>Status</Text>
+        <Text style={styles.cardValue}>{userToken ? 'Signed in' : 'Signed out'}</Text>
       </View>
+
       <View style={styles.card}>
-        <Text style={styles.cardLabel}>Reports submitted</Text>
-        <Text style={styles.cardValue}>0</Text>
+        <Text style={styles.cardLabel}>Signed in beta</Text>
+        <Text style={styles.rowHint}>Votes, saved spots and reports sync to your account.</Text>
       </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardLabel}>Data usage</Text>
+        <Text style={styles.rowHint}>Anonymous crowd data only. No precise location stored.</Text>
+      </View>
+
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} disabled={!userToken}>
+        <Text style={styles.logoutText}>Sign out</Text>
+      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -53,4 +88,14 @@ const styles = StyleSheet.create({
   },
   cardLabel: { fontSize: 14, color: COLORS.muted },
   cardValue: { fontSize: 20, fontWeight: 'bold', color: COLORS.indigo, marginTop: 4 },
+  rowHint: { fontSize: 13, color: COLORS.muted, marginTop: 4 },
+  logoutButton: {
+    marginTop: 24,
+    padding: 16,
+    backgroundColor: '#ef4444',
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+  },
+  logoutText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 });
