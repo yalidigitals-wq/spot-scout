@@ -40,9 +40,11 @@ ios/Pods/
 android/.gradle/
 
 # Database
-*.sql
 *.dump
 postgres-data/
+
+# Keep migration files under version control
+!apps/backend/src/migrations/*.sql
 
 # Testing
 coverage/
