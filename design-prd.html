@@ -1,0 +1,495 @@
+<title>Spot Scout — Beta Design PRD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="An interactive design PRD and clickable prototype for Spot Scout, a crowd-intelligence travel app for India. It shows the three beta wireframes (map home, spot detail, profile) as working screens you can tap through, plus the full beta feature list: freshness and confidence, queue/wait time, best time to visit, travel calendar, condition updates, incorrect-info reporting, nearby alternatives, guest browsing, and search. Use the prototype tabs to switch screens and the toggles to flip crowd level, save state, and guest versus logged-in mode.">
+<style>
+/* Design plan — Spot Scout beta design PRD
+   Color: off-white ground, travel-teal accent, crowd status green/amber/red/gray, warm neutral lines.
+   Type: Space Grotesk for headings, Inter for body and data, with tabular figures.
+   Layout: single-column PRD document; a centered phone frame holds three hash-routed app screens.
+*/
+:root {
+  --bg: #faf9f6;
+  --fg: #1c1b18;
+  --accent: #0e7c7b;
+  --accent-hover: #0a6665;
+  --surface: #ffffff;
+  --line: #e8e5da;
+  --muted: #6e6a60;
+  --ink: #2b2924;
+  --green: #1f9d55;
+  --green-bg: #eef6f0;
+  --amber: #b97a00;
+  --amber-bg: #fdf3dc;
+  --red: #b33a2e;
+  --red-bg: #fdeeea;
+  --gray: #8c8a84;
+  --gray-bg: #f2f1ee;
+  --shadow: 0 6px 18px rgba(0,0,0,0.06);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141311;
+    --fg: #f2f0eb;
+    --surface: #1c1b18;
+    --line: #2c2a26;
+    --muted: #9a968c;
+    --ink: #e7e4d9;
+    --green: #4fb886;
+    --green-bg: #163322;
+    --amber: #d9a400;
+    --amber-bg: #3a290a;
+    --red: #d66b5e;
+    --red-bg: #3c1b15;
+    --gray: #a9a59c;
+    --gray-bg: #262521;
+    --shadow: 0 6px 18px rgba(0,0,0,0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141311;
+  --fg: #f2f0eb;
+  --surface: #1c1b18;
+  --line: #2c2a26;
+  --muted: #9a968c;
+  --ink: #e7e4d9;
+  --green: #4fb886;
+  --green-bg: #163322;
+  --amber: #d9a400;
+  --amber-bg: #3a290a;
+  --red: #d66b5e;
+  --red-bg: #3c1b15;
+  --gray: #a9a59c;
+  --gray-bg: #262521;
+  --shadow: 0 6px 18px rgba(0,0,0,0.35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box }
+html { height: 100% }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  margin: 0;
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100%;
+}
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: var(--accent); }
+h1, h2, h3, .display { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; text-wrap: balance; }
+h1 { font-size: 2rem; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; margin: 1.5rem 0 0.75rem; }
+h3 { font-size: 1.05rem; margin: 1rem 0 0.5rem; color: var(--ink); }
+p { margin: 0 0 0.75rem; max-width: 65ch; }
+.small { font-size: 0.875rem; color: var(--muted); }
+.label { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 0.35rem; display: block; }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; display: block; }
+
+/* Header */
+.site-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.brand { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--accent); letter-spacing: -0.02em; }
+.brand b { color: var(--fg); }
+.chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.28rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.78rem; font-weight: 600; }
+.chip.dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 2px var(--surface); }
+
+/* Section */
+.section { margin-bottom: 2.5rem; }
+.section > h2 { border-bottom: 1px solid var(--line); padding-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+.section > h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; margin-bottom: 1rem; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+.feat { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.feat .k { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.feat .v { font-weight: 600; color: var(--fg); }
+.feat .v.ok { color: var(--green); }
+.feat .v.no { color: var(--red); }
+ul { margin: 0.4rem 0 0.75rem; padding-left: 1.2rem; }
+li { margin-bottom: 0.35rem; max-width: 65ch; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 0.6rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 600; cursor: pointer; min-height: 40px; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.ghost { background: transparent; }
+.btn.small { font-size: 0.82rem; padding: 0.45rem 0.75rem; }
+.btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+.btn.active:hover { background: #1c8a4c; }
+.btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* Crowd pill */
+.pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em; }
+.pill.green { background: var(--green-bg); color: #0f6b38; border: 1px solid #bfe4cc; }
+.pill.amber { background: var(--amber-bg); color: #8a5a00; border: 1px solid #f0d9a8; }
+.pill.red { background: var(--red-bg); color: #8a2d23; border: 1px solid #f4c7bc; }
+.pill.gray { background: var(--gray-bg); color: #6e6a60; border: 1px solid #d9d6cc; }
+.pill.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.meta { font-size: 0.8rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+
+/* Phone frame prototype */
+.proto { max-width: 700px; margin: 0 auto; }
+.phone { width: 100%; max-width: 393px; height: 700px; background: #000; border-radius: 34px; box-shadow: var(--shadow), 0 0 0 1px rgba(0,0,0,0.06); overflow: hidden; position: relative; margin: 0 auto 1rem; display: flex; flex-direction: column; }
+@media (max-width: 440px) { .phone { height: auto; min-height: 640px; max-width: 100%; border-radius: 20px; } }
+.screen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: auto; display: none; flex-direction: column; padding-bottom: 2rem; }
+.screen.active { display: flex; }
+.statusbar { height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); }
+.appbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.appbar .title { font-weight: 700; font-size: 0.95rem; color: var(--fg); }
+.appbar .menu { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; cursor: pointer; }
+.searchbar { display: flex; align-items: center; gap: 0.7rem; padding: 10px 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.searchbar input { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; font-size: 0.9rem; color: var(--fg); min-width: 0; }
+.searchbar input::placeholder { color: var(--muted); }
+.searchbar .icon { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; display: grid; place-items: center; cursor: pointer; color: var(--accent); font-weight: 800; font-size: 0.9rem; }
+
+/* Map screen */
+.map-wrap { position: relative; flex: 1; min-height: 260px; background: #dbeafe; overflow: hidden; }
+.map-svg { width: 100%; height: 100%; display: block; }
+.india { fill: none; stroke: var(--line); stroke-width: 2; }
+.pin { cursor: pointer; }
+.pin .dot { r: 6; }
+.pin.green .dot { fill: var(--green); }
+.pin.amber .dot { fill: var(--amber); }
+.pin.red .dot { fill: var(--red); }
+.pin.gray .dot { fill: var(--gray); }
+.card-peek { position: absolute; bottom: 0; left: 0; right: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; padding: 10px 12px 14px; transform: translateY(66%); transition: transform 0.25s ease; box-shadow: 0 -10px 30px rgba(0,0,0,0.08); }
+.card-peek.open { transform: translateY(0); }
+.peek-name { font-weight: 700; font-size: 1rem; color: var(--fg); }
+.peek-meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.peek-actions { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
+.fab { position: absolute; right: 12px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; border: none; font-size: 1.1rem; font-weight: 800; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(14,124,123,0.35); }
+.fab:hover { background: var(--accent-hover); }
+
+/* Detail screen */
+.detail-header { padding: 10px 12px; }
+.detail-name { font-weight: 700; font-size: 1.05rem; color: var(--fg); margin: 0 0 2px; }
+.detail-loc { font-size: 0.82rem; color: var(--muted); margin: 0 0 8px; }
+.status-row { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 6px; }
+.queue { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.besttime { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; background: var(--bg); }
+.besttime .bt { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+.spark { width: 100%; height: 70px; display: block; }
+.spark text { fill: var(--muted); font-size: 10px; font-family: Inter, sans-serif; }
+.calendar-chip { display: flex; align-items: center; gap: 0.6rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--amber-bg); color: #7a5200; font-size: 0.85rem; margin-bottom: 10px; }
+.section-title { font-weight: 700; font-size: 0.9rem; color: var(--fg); margin: 0 0 8px; display: flex; align-items: center; gap: 0.5rem; }
+.reports { display: flex; flex-direction: column; gap: 6px; }
+.report { display: flex; gap: 0.7rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.report .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-top: 6px; flex-shrink: 0; }
+.report .txt { flex: 1; font-size: 0.85rem; color: var(--fg); min-width: 0; }
+.report .who { font-size: 0.72rem; color: var(--muted); min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.infocard { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--surface); }
+.infocard .t { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.infocard .v { font-weight: 700; color: var(--fg); font-size: 0.92rem; min-width: 0; }
+.infocard .v span { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+.infocard .sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+.alt-row { display: flex; gap: 0.7rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--green-bg); color: #0f6b38; font-size: 0.85rem; margin-bottom: 8px; }
+.actions { padding: 12px; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--line); background: var(--surface); }
+
+/* Profile screen */
+.prof-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 800; color: var(--accent); font-size: 1.4rem; }
+.prof-head { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.prof-info .n { font-weight: 700; color: var(--fg); }
+.prof-info .e { font-size: 0.8rem; color: var(--muted); }
+.plist { padding: 10px 12px; }
+.item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.item .t { font-weight: 600; color: var(--fg); min-width: 0; }
+.item .s { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+
+/* Nav */
+.proto-nav { display: flex; gap: 0.4rem; justify-content: center; margin-top: 0.5rem; flex-wrap: wrap; }
+.proto-nav .btn { flex: 1 1 110px; max-width: 140px; font-size: 0.82rem; padding: 0.5rem 0.6rem; }
+.legend { display: flex; gap: 1rem; justify-content: center; margin: 1rem 0 0; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-peek { transition: none; }
+}
+</style>
+
+<header class="site-header">
+  <div class="brand">Spot Scout<b> Beta</b></div>
+  <span class="chip">Beta · v0.1</span>
+  <span class="chip dot">Live prototype</span>
+</header>
+
+<section class="section" id="overview">
+  <h2>What the beta builds</h2>
+  <p>Spot Scout is a crowd-intelligence app for travellers in India only — Indian map, Indian tourist places. Users vote on places so other tourists can see how crowded a spot is, what traffic is like, and whether to reconsider visiting. The app never shows who is visiting, only how many.</p>
+  <div class="feature-grid">
+    <div class="feat"><span class="k">Map home</span><span class="v ok">Live crowd pins (red/amber/green) + bottom spot card</span></div>
+    <div class="feat"><span class="k">Spot detail</span><span class="v ok">Status bar · trend graph · best time · fee &amp; nearby cards</span></div>
+    <div class="feat"><span class="k">Profile</span><span class="v ok">Visited places, saved wishlist, alerts</span></div>
+    <div class="feat"><span class="k">Guest browsing</span><span class="v ok">No account to browse; account to vote, save, notify</span></div>
+  </div>
+  <h3>Must-have beta features</h3>
+  <ul>
+    <li><b>Freshness &amp; confidence</b> — every status shows last-updated time and reliability, e.g. "Low · Updated 8 min ago · High confidence"; stale data shows Unknown / Outdated.</li>
+    <li><b>Queue / wait-time reporting</b> — e.g. "Very busy · Est. wait 45–60 min".</li>
+    <li><b>Best time to visit</b> — e.g. "Best time tomorrow: 7–9 AM" with day/time trend patterns.</li>
+    <li><b>Indian travel calendar</b> — public holidays, long weekends, school holidays, major festivals, seasonal periods.</li>
+    <li><b>On-ground condition updates</b> — heavy rain, road blockage, parking full, long queues, construction, facility issues.</li>
+    <li><b>Report incorrect info</b> — wrong entry fee, hours, parking, closure status.</li>
+    <li><b>Nearby alternatives</b> — 2–3 less-crowded places by distance and category when a spot is crowded or closed.</li>
+    <li><b>Search</b> — by spot name, city, state, category, nearby location.</li>
+  </ul>
+  <h3>Beta / next iteration</h3>
+  <ul>
+    <li>Save / wishlist (separate from visit history)</li>
+    <li>Spot notifications for saved spots (crowd changes, closures, weather/condition changes)</li>
+    <li>Travel-time-aware crowd info, e.g. "Low now → Moderate expected when you arrive"</li>
+  </ul>
+  <h3>Guest vs account</h3>
+  <p>Guests can browse maps, search, and view crowd / trend / weather / alert info. An account is needed only for voting, saving, history, and notifications.</p>
+</section>
+
+<section class="section">
+  <h2>Interactive prototype</h2>
+  <p class="small">Tap the tabs to move between the three wireframe screens. Toggle crowd level, save state, and guest mode to see how the UI responds.</p>
+
+  <div class="proto">
+    <div class="phone" id="phone">
+      <div class="screen active" id="screen-map-home">
+        <div class="statusbar">Spot Scout<div>8:42</div></div>
+        <div class="appbar"><div class="title">Explore India</div><div class="menu" title="Filters">≡</div></div>
+        <div class="searchbar">
+          <div class="icon" title="Search">🔍</div>
+          <input placeholder="Spot, city, state, category…" />
+        </div>
+        <div class="map-wrap">
+          <svg class="map-svg" viewBox="0 0 369 330" preserveAspectRatio="xMidYMid slice">
+            <path class="india" d="M108,34 C120,26 150,28 174,36 C200,46 228,42 252,52 C276,64 292,86 288,112 C284,138 272,162 292,184 C300,208 304,240 288,268 C272,286 252,296 230,304 C208,312 180,304 160,294 C140,284 126,270 116,252 C106,234 100,212 106,192 C110,170 120,152 130,138 C142,122 156,108 168,100 C182,90 196,82 208,76 C222,68 236,52 248,44 C240,40 220,40 200,44 C180,48 158,44 134,42 C110,40 94,40 82,46 C68,52 58,60 54,72 C50,86 50,104 54,120 C58,140 66,160 76,180 C86,200 98,222 108,242 C116,260 122,278 130,294 C138,310 152,320 168,322 C186,324 206,318 224,308 C242,296 256,280 262,262 C268,242 266,220 258,198 C250,176 242,154 236,136 C228,110 222,92 216,80 C204,64 186,50 166,42 C152,38 130,36 116,36 C102,36 90,36 100,34" />
+            <!-- Pins -->
+            <g class="pin green" transform="translate(178,158)" onclick="app.setPin(this,'green')"><circle class="dot" cx="0" cy="0" r="6"/><circle cx="0" cy="0" r="10" fill="none" stroke="rgba(31,157,85,0.35)" stroke-width="2"/></g>
+            <g class="pin amber" transform="translate(112,118)" onclick="app.setPin(this,'amber')"><circle class="dot" cx="0" cy="0" r="6"/><circle cx="0" cy="0" r="10" fill="none" stroke="rgba(185,122,0,0.35)" stroke-width="2"/></g>
+            <g class="pin red" transform="translate(232,108)" onclick="app.setPin(this,'red')"><circle class="dot" cx="0" cy="0" r="6"/><circle cx="0" cy="0" r="10" fill="none" stroke="rgba(179,58,46,0.35)" stroke-width="2"/></g>
+            <g class="pin green" transform="translate(78,172)" onclick="app.setPin(this,'green')"><circle class="dot" cx="0" cy="0" r="6"/></g>
+            <g class="pin amber" transform="translate(158,218)" onclick="app.setPin(this,'amber')"><circle class="dot" cx="0" cy="0" r="6"/></g>
+            <g class="pin red" transform="translate(202,246)" onclick="app.setPin(this,'red')"><circle class="dot" cx="0" cy="0" r="6"/></g>
+            <g class="pin gray" transform="translate(130,268)" onclick="app.setPin(this,'gray')"><circle class="dot" cx="0" cy="0" r="6"/></g>
+            <g class="pin green" transform="translate(98,132)" onclick="app.setPin(this,'green')"><circle class="dot" cx="0" cy="0" r="6"/></g>
+            <g class="pin amber" transform="translate(62,100)" onclick="app.setPin(this,'amber')"><circle class="dot" cx="0" cy="0" r="6"/></g>
+          </svg>
+          <div class="card-peek" id="peek">
+            <div class="peek-name" id="peek-name">Taj Mahal, Agra</div>
+            <div class="peek-meta" id="peek-meta">Low · Updated 8 min ago · High confidence</div>
+            <div class="peek-actions">
+              <button class="btn ghost small" id="peek-save" onclick="app.toggleSave('peek')">Save</button>
+              <button class="btn primary small" onclick="app.openDetail()">View details</button>
+            </div>
+          </div>
+          <button class="fab" title="Add report">+</button>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-spot-detail">
+        <div class="statusbar">Spot Scout<div>8:42</div></div>
+        <div class="detail-header">
+          <div class="detail-name" id="d-name">Taj Mahal, Agra</div>
+          <div class="detail-loc">Agra, Uttar Pradesh · Monument</div>
+          <div class="status-row">
+            <div class="pill green" id="d-pill"><span class="dot green"></span><span id="d-level">Low crowd</span></div>
+            <div class="meta" id="d-fresh">Updated 8 min ago · High confidence</div>
+            <div class="queue" id="d-queue">Est. wait 10–15 min</div>
+          </div>
+          <div class="besttime">
+            <div class="bt">Best time tomorrow · 7–9 AM</div>
+            <svg class="spark" viewBox="0 0 320 70"><path d="M8,44 Q40,20 72,38 T136,42 T200,30 T264,50 T312,46" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><circle cx="312" cy="46" r="3" fill="var(--accent)"/></svg>
+          </div>
+          <div class="calendar-chip">🗓️ Public holiday today — expect higher crowds</div>
+          <div class="section-title">On-ground reports</div>
+          <div class="reports" id="d-reports">
+            <div class="report"><div class="dot"></div><div><div class="txt" id="d-r1">Parking lot full near east gate</div><div class="who">Anonymous · 12 min ago</div></div></div>
+            <div class="report"><div class="dot"></div><div><div class="txt" id="d-r2">Entry gate open, no queue at south entrance</div><div class="who">Anonymous · 42 min ago</div></div></div>
+          </div>
+          <div class="grid2" id="d-cards">
+            <div class="infocard"><div class="t">Entry fee</div><div class="v">₹50 <span>(Indian adult)</span></div><div class="sub">Foreign adult ₹1,100 · children free</div></div>
+            <div class="infocard"><div class="t">Parking</div><div class="v">₹40 <span>/ 4-wheeler</span></div><div class="sub">2-hr token · nearby stand</div></div>
+            <div class="infocard"><div class="t">Fuel station</div><div class="v">HP Petrol <span>1.2 km</span></div><div class="sub">Agra-Fatehpur Sikri Rd</div></div>
+            <div class="infocard"><div class="t">Stay</div><div class="v">Taj Ganj <span>300 m</span></div><div class="sub">Guesthouses &amp; hotels</div></div>
+          </div>
+          <div class="alt-row" id="d-alt" style="display:none"><strong>Nearby less-crowded:</strong> Agra Fort (Green · 2 km) · Mehtab Bagh (Green · 1.5 km)</div>
+          <div class="actions">
+            <button class="btn primary" id="d-save" onclick="app.toggleSave('detail')">Save to wishlist</button>
+            <button class="btn ghost" onclick="app.alert('Report sent — thanks.')">Report incorrect info</button>
+            <button class="btn ghost" id="d-follow" onclick="app.toggleFollow()">Follow for notifications</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-profile">
+        <div class="statusbar">Spot Scout<div>8:42</div></div>
+        <div class="prof-head">
+          <div class="prof-avatar">LS</div>
+          <div class="prof-info"><div class="n" id="p-name">Guest traveller</div><div class="e" id="p-email">Guest browsing — sign in to save &amp; vote</div></div>
+        </div>
+        <div class="plist">
+          <div class="item"><div class="t">Visited places</div><div class="s" id="p-visited">0 visits</div></div>
+          <div class="item"><div class="t">Saved / wishlist</div><div class="s" id="p-saved">0 saved</div></div>
+          <div class="item"><div class="t">Alerts</div><div class="s" id="p-alerts">Off</div></div>
+        </div>
+        <div class="empty" id="p-empty">Sign in to see your visited places, saved spots, and spot alerts.</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="pill green" style="padding:0.1rem 0.5rem"><span class="dot"></span>Low</span></span>
+      <span><span class="pill amber" style="padding:0.1rem 0.5rem"><span class="dot"></span>Moderate</span></span>
+      <span><span class="pill red" style="padding:0.1rem 0.5rem"><span class="dot"></span>High</span></span>
+      <span><span class="pill gray" style="padding:0.1rem 0.5rem"><span class="dot"></span>Stale</span></span>
+    </div>
+
+    <nav class="proto-nav">
+      <button class="btn" onclick="app.show('map-home')" id="nav-map-home">Map home</button>
+      <button class="btn" onclick="app.show('spot-detail')" id="nav-spot-detail">Spot detail</button>
+      <button class="btn" onclick="app.show('profile')" id="nav-profile">Profile</button>
+    </nav>
+
+    <div class="btn-group" style="max-width:393px;margin:1rem auto 0;display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center">
+      <button class="btn small" onclick="app.cycleCrowd()">Cycle crowd level</button>
+      <button class="btn small" onclick="app.toggleGuest()">Toggle guest / signed in</button>
+      <button class="btn small" onclick="app.reset()">Reset prototype</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const state = {
+    crowd: 'green',
+    saved: false,
+    followed: false,
+    guest: true,
+    spot: 'Taj Mahal, Agra'
+  };
+
+  const levelText = { green:'Low crowd', amber:'Moderate crowd', red:'High crowd', gray:'Unknown / stale' };
+  const queueText = { green:'Est. wait 5–10 min', amber:'Est. wait 25–35 min', red:'Est. wait 45–60 min', gray:'—' };
+
+  const screens = document.querySelectorAll('.screen');
+  const navBtns = document.querySelectorAll('.proto-nav .btn');
+
+  function show(id){
+    screens.forEach(s=>s.classList.toggle('active', s.id==='screen-'+id));
+    navBtns.forEach(b=>b.classList.toggle('active', b.id==='nav-'+id));
+    location.hash = id;
+    if(id==='spot-detail') renderDetail();
+    if(id==='profile') renderProfile();
+  }
+
+  function initHash(){
+    const h = location.hash.replace('#','');
+    if(h && ['map-home','spot-detail','profile'].includes(h)) show(h);
+  }
+  window.addEventListener('hashchange', initHash);
+  initHash();
+
+  window.app = {
+    show: show,
+    setPin: function(el, level){
+      state.crowd = level;
+      document.querySelectorAll('.pin').forEach(p=>p.className='pin');
+      el.classList.add('pin', level);
+      const nameMap = {green:'Taj Mahal, Agra',amber:'Jaipur, Rajasthan',red:'Goa Beach, Goa',gray:'Unknown spot'};
+      document.getElementById('peek-name').textContent = nameMap[level] || state.spot;
+      document.getElementById('peek-meta').textContent = levelText[level] + ' · Updated 8 min ago · High confidence';
+      renderDetail();
+    },
+    openDetail: function(){ show('spot-detail'); },
+    cycleCrowd: function(){
+      const order = ['green','amber','red','gray'];
+      const i = order.indexOf(state.crowd);
+      state.crowd = order[(i+1)%order.length];
+      document.querySelectorAll('.pin').forEach(p=>{
+        p.className='pin';
+        if(Math.random()>0.5) p.classList.add(state.crowd);
+      });
+      const peek = document.getElementById('peek');
+      const dots = peek.querySelectorAll ? [] : null;
+      renderDetail();
+      this.alert('Crowd level set to ' + levelText[state.crowd]);
+    },
+    toggleSave: function(ctx){
+      state.saved = !state.saved;
+      const btn = ctx==='peek' ? document.getElementById('peek-save') : document.getElementById('d-save');
+      btn.classList.toggle('active', state.saved);
+      btn.textContent = state.saved ? (ctx==='peek'?'Saved':'Saved to wishlist') : (ctx==='peek'?'Save':'Save to wishlist');
+      renderProfile();
+      this.alert(state.saved ? 'Saved to wishlist' : 'Removed from wishlist');
+    },
+    toggleFollow: function(){
+      state.followed = !state.followed;
+      const btn = document.getElementById('d-follow');
+      btn.classList.toggle('active', state.followed);
+      btn.textContent = state.followed ? 'Following' : 'Follow for notifications';
+      renderProfile();
+      this.alert(state.followed ? 'Notifications on' : 'Notifications off');
+    },
+    toggleGuest: function(){
+      state.guest = !state.guest;
+      renderProfile();
+      this.alert(state.guest ? 'Guest browsing' : 'Signed in');
+    },
+    reset: function(){
+      state.crowd='green'; state.saved=false; state.followed=false; state.guest=true;
+      document.querySelectorAll('.pin').forEach(p=>{p.className='pin'; p.classList.add(['green','amber','red','gray'][Math.floor(Math.random()*4)]);});
+      renderAll();
+      this.alert('Prototype reset');
+    },
+    alert: function(m){
+      const old = document.querySelector('.toast');
+      if(old) old.remove();
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = m;
+      Object.assign(t.style, {position:'fixed',left:'50%',top:'112px',transform:'translateX(-50%)',background:var? '':'',padding:'0.7rem 1rem',borderRadius:'10px',color:'#fff',fontSize:'0.85rem',fontWeight:600,boxShadow:'0 6px 16px rgba(0,0,0,0.25)',zIndex:100,border:'1px solid rgba(255,255,255,0.6)'});
+      t.style.background = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(), 1600);
+    }
+  };
+
+  function renderAll(){
+    renderDetail();
+    renderProfile();
+    renderPeek();
+  }
+  function renderPeek(){
+    document.getElementById('peek-meta').textContent = levelText[state.crowd] + ' · Updated 8 min ago · High confidence';
+    const p = document.getElementById('peek-save');
+    p.classList.toggle('active', state.saved);
+    p.textContent = state.saved ? 'Saved' : 'Save';
+  }
+  function renderDetail(){
+    document.getElementById('d-name').textContent = state.spot;
+    const pll = document.getElementById('d-pill');
+    pll.className = 'pill ' + state.crowd;
+    document.getElementById('d-level').textContent = levelText[state.crowd];
+    document.getElementById('d-fresh').textContent = state.crowd==='gray' ? 'Stale data — outdated' : 'Updated 8 min ago · High confidence';
+    document.getElementById('d-queue').textContent = queueText[state.crowd];
+    const alt = document.getElementById('d-alt');
+    alt.style.display = state.crowd==='red' ? 'block' : 'none';
+    const sv = document.getElementById('d-save');
+    sv.classList.toggle('active', state.saved);
+    sv.textContent = state.saved ? 'Saved to wishlist' : 'Save to wishlist';
+    const fl = document.getElementById('d-follow');
+    fl.classList.toggle('active', state.followed);
+    fl.textContent = state.followed ? 'Following' : 'Follow for notifications';
+  }
+  function renderProfile(){
+    document.getElementById('p-name').textContent = state.guest ? 'Guest traveller' : 'Signed-in traveller';
+    document.getElementById('p-email').textContent = state.guest ? 'Guest browsing — sign in to save & vote' : 'you@example.com';
+    document.getElementById('p-visited').textContent = state.guest ? '0 visits' : '3 visits (Taj Mahal, Jaipur, Goa)';
+    document.getElementById('p-saved').textContent = state.guest ? '0 saved' : state.saved ? '1 saved' : '0 saved';
+    document.getElementById('p-alerts').textContent = state.guest ? 'Off' : (state.followed ? 'On' : 'Off');
+    document.getElementById('p-empty').style.display = state.guest ? 'block' : 'none';
+  }
+})();
+</script>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="utf8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Spot Scout — Beta App UI</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+  <style>
+    /* Spot Scout beta — travel crowd app for India
+       Design system (mirrors the reference mockup pattern: tokens, shell, device frames, mock controls).
+       Pages: Map home → Spot detail → Profile → Settings. Guest mode is the default; sign in unlocks save/vote/alerts. */
+    :root {
+      --bg: #faf7f2; --surface: #ffffff; --surface-2: #f4f1e9; --line: #e7e3d8;
+      --fg: #1c1a16; --muted: #7c7667; --accent: #0e7c7b; --accent-btn: #0e7c7b; --accent-fg: #ffffff; --accent-soft: #e4f2f1;
+      --ok: #1f9d55; --ok-soft: #eef6f0; --ok-btn: #1c8a4c; --warn: #b97a00; --warn-soft: #fdf3dc; --crit: #b33a2e; --crit-soft: #fdeeea;
+      --bezel: #2a2620;
+      --side-bg: #1e1b16; --side-line: #3a332a; --side-fg: #c9c2b4; --side-on-bg: #2c2720;
+      --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #14120e; --surface: #1e1b16; --surface-2: #29251f; --line: #3a332a; --fg: #f2efe7; --muted: #b0a897;
+        --accent: #6ec6c5; --accent-btn: #0e7c7b; --accent-fg: #ffffff; --accent-soft: #1b3130; --ok: #4fb886; --ok-soft: #163322; --ok-btn: #1c8a4c;
+        --warn: #d9a400; --warn-soft: #3a290a; --crit: #d66b5e; --crit-soft: #3c1b15; --bezel: #3a332a; color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #14120e; --surface: #1e1b16; --surface-2: #29251f; --line: #3a332a; --fg: #f2efe7; --muted: #b0a897;
+      --accent: #6ec6c5; --accent-btn: #0e7c7b; --accent-fg: #ffffff; --accent-soft: #1b3130; --ok: #4fb886; --ok-soft: #163322; --ok-btn: #1c8a4c;
+      --warn: #d9a400; --warn-soft: #3a290a; --crit: #d66b5e; --crit-soft: #3c1b15; --bezel: #3a332a; color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.4; margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mono { font-family: var(--font-mono); }
+    .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1240px; margin: 0 auto; }
+
+    /* mock controls (not part of the product) */
+    .mock { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .mock h1 { margin: 0; font-size: 18px; }
+    .mock p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; max-width: 640px; }
+    .ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px; }
+    .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; color: var(--muted); min-height: 34px; }
+    .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+    .sim { border: 1px dashed var(--muted); background: transparent; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; color: var(--muted); min-height: 34px; }
+    .sim:disabled { opacity: .4; cursor: default; }
+    .sel { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 0 10px; min-height: 34px; font-weight: 600; font-size: 13px; }
+
+    /* device frames */
+    .stage { display: flex; justify-content: center; padding: 20px 0 40px; }
+    .dev { background: var(--bezel); border-radius: 34px; padding: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+    .dev.phone { width: 390px; max-width: 100%; }
+    .screen { background: var(--bg); border-radius: 24px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+    .dev.phone .screen { height: 780px; }
+
+    /* Spot Scout shell: bottom nav bar (phone-style app shell), like the reference sidebar/header split */
+    .shell { display: flex; flex: 1; min-height: 0; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .hdr { height: 56px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .hdr .t { flex: 1; font-weight: 700; font-size: 16px; min-width: 0; }
+    .pbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--line); min-height: 52px; }
+    .pbar .t { flex: 1; font-weight: 700; font-size: 15px; min-width: 0; }
+    .ib { border: 0; background: none; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; }
+    .store { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .av { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none; }
+
+    /* app content */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); scrollbar-width: none; flex: none; }
+    .chip { flex: none; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; min-height: 36px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .body { flex: 1; min-height: 0; display: flex; }
+    .pane { flex: 1; min-width: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 2px 0 6px; }
+    .small { font-size: 12.5px; color: var(--muted); }
+    .link { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 6px 4px; min-height: 36px; text-align: left; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .card.soft { background: var(--bg); }
+
+    /* status tags (crowd levels) */
+    .tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 2px 8px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+    .tag.g { background: var(--ok-soft); color: var(--ok); }
+    .tag.a { background: var(--warn-soft); color: var(--warn); }
+    .tag.r { background: var(--crit-soft); color: var(--crit); }
+    .tag.i { background: var(--accent-soft); color: var(--accent); }
+
+    /* thumb placeholder */
+    .thumb { flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface-2); border: 1px dashed var(--line); color: var(--muted); }
+    .thumb.sm { width: 36px; height: 36px; border-radius: 8px; }
+    .thumb.md { width: 52px; height: 52px; }
+    .thumb.lg { width: 84px; height: 84px; border-radius: 14px; }
+    .thumb svg { width: 48%; height: 48%; }
+    .pcell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    /* map on phone screen */
+    .map-wrap { position: relative; height: 200px; background: #dbe9ea; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+    .map-wrap svg { width: 100%; height: 100%; display: block; }
+    .india { fill: none; stroke: var(--line); stroke-width: 2; }
+    .pin { cursor: pointer; }
+    .pin .dot { r: 6; }
+    .pin.green .dot { fill: var(--ok); }
+    .pin.amber .dot { fill: var(--warn); }
+    .pin.red .dot { fill: var(--crit); }
+    .pin.gray .dot { fill: var(--muted); }
+
+    .spot-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .spot-card .name { font-weight: 700; font-size: 1rem; color: var(--fg); margin-bottom: 4px; }
+    .spot-card .loc { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+    .spot-card .status { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 6px; }
+    .spot-card .queue { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .spot-card .actions { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
+
+    .detail-section { margin-bottom: 12px; }
+    .detail-section .title { font-weight: 700; font-size: 0.95rem; color: var(--fg); margin-bottom: 8px; display: flex; align-items: center; gap: 0.5rem; }
+    .detail-section .title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .reports { display: flex; flex-direction: column; gap: 6px; }
+    .report { display: flex; gap: 0.7rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .report .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-top: 6px; flex-shrink: 0; }
+    .report .txt { flex: 1; font-size: 0.85rem; color: var(--fg); min-width: 0; }
+    .report .who { font-size: 0.72rem; color: var(--muted); min-width: 0; }
+
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .infocard { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--surface); }
+    .infocard .t { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .infocard .v { font-weight: 700; color: var(--fg); font-size: 0.92rem; min-width: 0; }
+    .infocard .v span { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+    .infocard .sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    .alt-row { display: flex; gap: 0.7rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ok-soft); color: var(--ok); font-size: 0.85rem; margin-bottom: 8px; }
+
+    .actions { padding: 12px; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--line); background: var(--surface); }
+
+    .profile-header { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .profile-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 800; color: var(--accent); font-size: 1.4rem; }
+    .profile-info .n { font-weight: 700; color: var(--fg); }
+    .profile-info .e { font-size: 0.8rem; color: var(--muted); }
+    .plist { padding: 10px 12px; }
+    .item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .item .t { font-weight: 600; color: var(--fg); min-width: 0; }
+    .item .s { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+    .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+
+    /* buttons */
+    .btn { border: 0; border-radius: 12px; min-height: 52px; padding: 0 18px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn.pri { background: var(--accent-btn); color: var(--accent-fg); }
+    .btn.ok { background: var(--ok-btn); color: #fff; }
+    .btn.sec { background: var(--surface-2); color: var(--fg); }
+    .btn.ghost { background: transparent; border: 1.5px solid var(--line); }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn.sm { min-height: 44px; font-size: 13.5px; padding: 0 14px; }
+
+    .note { border-radius: 14px; padding: 16px; }
+    .note.g { background: var(--ok-soft); color: var(--ok); }
+    .note.a { background: var(--warn-soft); color: var(--warn); }
+    .note.r { background: var(--crit-soft); color: var(--crit); }
+    .note.n { background: var(--surface-2); color: var(--fg); }
+    .note b.k { display: block; font-size: 12px; letter-spacing: .04em; }
+    .note .h { font-size: 19px; font-weight: 700; margin: 4px 0; }
+
+    .bottom-nav { display: flex; height: 56px; border-top: 1px solid var(--line); background: var(--surface); }
+    .bottom-nav .bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .bottom-nav .bn-item.on { color: var(--accent); }
+    .bottom-nav .bn-item .icon { font-size: 20px; margin-bottom: 2px; }
+
+    .toast { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 40; background: var(--fg); color: var(--bg); border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+
+    .urlbar { font-family: var(--font-mono); font-size: 11.5px; background: var(--surface-2); border-radius: 8px; padding: 6px 8px; color: var(--muted); overflow-wrap: anywhere; }
+    .notes { padding: 0 0 40px; }
+    .notes h2 { font-size: 15px; margin: 18px 0 6px; }
+    .notes ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .notes li { margin: 3px 0; }
+
+    @media (prefers-reduced-motion: reduce) { .tick { animation: none; } }
+  </style>
+</head><body>
+<div class="wrap">
+  <div class="mock">
+    <div>
+      <h1>Spot Scout — beta mockup</h1>
+      <p>Spot Scout pages in the app shell. Sample data only. Dashed buttons simulate device actions (check-in, crowd report). Bottom nav on every screen; guest mode is default.</p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" id="scrsw">
+        <button data-scr="map-home" aria-pressed="true">Map home</button>
+        <button data-scr="spot-detail" aria-pressed="false">Spot detail</button>
+        <button data-scr="profile" aria-pressed="false">Profile</button>
+        <button data-scr="settings" aria-pressed="false">Settings</button>
+      </div>
+      <div class="seg" id="devsw">
+        <button data-dev="phone" aria-pressed="true">Phone</button>
+        <button data-dev="tab" aria-pressed="false">Tablet</button>
+      </div>
+      <label for="who" style="position:absolute;left:-9999px">Spot</label>
+      <select class="sel" id="who"></select>
+      <button class="sim" id="simGreen">● Set Low crowd</button>
+      <button class="sim" id="simAmber">● Set Moderate crowd</button>
+      <button class="sim" id="simRed">● Set High crowd</button>
+      <button class="sim" id="simGray">● Set Stale / Unknown</button>
+      <button class="sim" id="simSave">✓ Save spot to wishlist</button>
+      <button class="sim" id="simGuest">◐ Toggle guest / signed in</button>
+      <button class="sim" id="simTheme">◐ Theme</button>
+    </div>
+  </div>
+
+  <div class="stage"><div class="dev phone" id="dev"><div class="screen" id="screen"></div></div></div>
+
+  <div class="notes">
+    <h2>Beta screens you can tap through</h2>
+    <ul>
+      <li><b>Map home</b>: live crowd pins over an India map. Bottom card shows crowd level, freshness + confidence ("Updated 8 min ago · High confidence"), and wait time. "Save" / "View details" work.</li>
+      <li><b>Spot detail</b>: crowd status bar, best-time-to-visit chart, on-ground condition reports, info cards (entry fee, parking, fuel, stay), nearby less-crowded alternatives when the spot is red/closed, Save / Report / Follow buttons.</li>
+      <li><b>Profile</b>: visited places, saved wishlist, alerts. Guest browsing shows "Sign in" — save, vote, history and notifications need an account.</li>
+      <li><b>Settings</b>: theme toggle (light/dark), language, notifications on/off.</li>
+    </ul>
+    <h2>Mock controls</h2>
+    <ul>
+      <li>Crowd buttons change every pin and the open spot card at once.</li>
+      <li>"Save spot" adds the current spot to the wishlist (visible in Profile).</li>
+      <li>Guest toggle switches between guest and signed-in states.</li>
+      <li>Tablet view shows the shell frame; phone view is the app shell with bottom nav.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* ---------- sample data ---------- */
+const SPOTS = [
+  { i: 0, name: 'Taj Mahal', city: 'Agra', state: 'Uttar Pradesh', category: 'Monument', crowd: 'green', fresh: 'Updated 8 min ago · High confidence', wait: 'Est. wait 10–15 min', fee: '₹50', feeSub: '(Indian adult)', parking: '₹40', parkSub: '/ 4-wheeler', fuel: 'HP Petrol', fuelSub: '1.2 km', stay: 'Taj Ganj', staySub: '300 m' },
+  { i: 1, name: 'Amber Fort', city: 'Jaipur', state: 'Rajasthan', category: 'Fort', crowd: 'amber', fresh: 'Updated 14 min ago · Medium confidence', wait: 'Est. wait 25–35 min', fee: '₹100', feeSub: '(Indian adult)', parking: '₹30', parkSub: '/ 4-wheeler', fuel: 'Indian Oil', fuelSub: '2 km', stay: 'Amer Road', staySub: '500 m' },
+  { i: 2, name: 'Gateway of India', city: 'Mumbai', state: 'Maharashtra', category: 'Monument', crowd: 'red', fresh: 'Updated 5 min ago · High confidence', wait: 'Est. wait 45–60 min', fee: 'Free', feeSub: 'no entry fee', parking: '₹60', parkSub: '/ 4-wheeler', fuel: 'Bharat Petroleum', fuelSub: '800 m', stay: 'Colaba', staySub: '200 m' },
+  { i: 3, name: 'Meenakshi Temple', city: 'Madurai', state: 'Tamil Nadu', category: 'Temple', crowd: 'green', fresh: 'Updated 22 min ago · Low confidence', wait: '—', fee: 'Free', feeSub: '', parking: '₹20', parkSub: '/ 4-wheeler', fuel: 'Indian Oil', fuelSub: '1.5 km', stay: 'West Tower', staySub: '400 m' },
+  { i: 4, name: 'Golden Temple', city: 'Amritsar', state: 'Punjab', category: 'Temple', crowd: 'amber', fresh: 'Updated 6 min ago · High confidence', wait: 'Est. wait 20–30 min', fee: 'Free', feeSub: '', parking: 'Free', parkSub: '', fuel: 'Hindustan Petroleum', fuelSub: '3 km', stay: 'Hall Bazaar', staySub: '600 m' },
+  { i: 5, name: 'Hawa Mahal', city: 'Jaipur', state: 'Rajasthan', category: 'Palace', crowd: 'gray', fresh: 'Stale data — outdated', wait: '—', fee: '₹50', feeSub: '(Indian adult)', parking: '₹30', parkSub: '/ 4-wheeler', fuel: 'Reliance', fuelSub: '2.5 km', stay: 'Badi Chaupar', staySub: '300 m' },
+];
+const REPORTS = [
+  { txt: 'Parking lot full near east gate', who: 'Anonymous · 12 min ago' },
+  { txt: 'Entry gate open, no queue at south entrance', who: 'Anonymous · 42 min ago' },
+  { txt: 'Heavy rain expected this afternoon', who: 'Anonymous · 1 hr ago' },
+];
+const ALTS = [
+  { name: 'Agra Fort', crowd: 'green', dist: '2 km' },
+  { name: 'Mehtab Bagh', crowd: 'green', dist: '1.5 km' },
+];
+const NAMES = SPOTS.map(s => s.name);
+
+/* ---------- state ---------- */
+let scr = 'map-home', dev = 'phone', me = 'Guest traveller', guest = true;
+let selSpot = null, saved = [], followed = [], notifications = false;
+let toast = null, toastT = null, undoFn = null;
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function flash(msg, undo){ toast = { msg, undo: !!undo }; undoFn = undo || null; clearTimeout(toastT); toastT = setTimeout(() => { toast = null; undoFn = null; render(); }, undo ? 5000 : 2200); }
+
+const ICONS = {
+  menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+  map: '<polygon points="1 2 1 22 3 22 12 3 21 22 23 22 23 2 21 2 23 2 23 22 3 22 1 22 1 12 2 2 2 22"/><line x1="12" y1="3" x2="12" y2="21"/>',
+  detail: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-4.9a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-4.9a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-4.9a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-4.9a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-4.9a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-4.9a1.65 1.65 0 0 0-1.82-.33"/><line x1="12" y1="12" x2="12.01" y2="12"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  save: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  share: '<path d="M18 16.08c-1.1 0-2-.9-2-2s.9-2 2-2c1.1 0 2 .9 2 2s-.9 2-2 2zM7 12h14a2 2 0 0 0 2-2v-4c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2zM9.9 17.5c-1.1 0-2-.9-2-2s.9-2 2-2c1.1 0 2 .9 2 2s-.9 2-2 2z"/>',
+  chevron: '<polyline points="9 18 15 12 9 6"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  home: '<polyline points="3 9 12 15 21 9"/><polyline points="7 21 12 15 17 21"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+const ic = (k, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const thumb = (size) => `<span class="thumb ${size}" role="img" aria-label="Spot image placeholder">${ic('map', size)}</span>`;
+
+/* ---------- shell ---------- */
+const NAV = [['map-home', 'Map home', 'home'], ['spot-detail', 'Spot detail', 'detail'], ['profile', 'Profile', 'user'], ['settings', 'Settings', 'settings']];
+const TITLES = { 'map-home': 'Explore India', 'spot-detail': 'Spot details', 'profile': 'Profile', 'settings': 'Settings' };
+function shell(inner){
+  const title = TITLES[scr], badge = guest ? 'Guest' : 'India';
+  if (dev === 'phone') {
+    return `<div class="pbar"><button class="ib" data-navopen="1" aria-label="Open menu">${ic('menu', 20)}</button><span class="t">${title}</span><span class="store">${badge}</span><span class="av" title="${esc(me)}">${initials(me)}</span></div>${inner}`
+      + `<div class="bottom-nav">${NAV.map(([k, l, i]) => `<button class="bn-item ${scr === k ? 'on' : ''}" data-nav="${k}">${ic(i, 20)}<span>${l}</span></button>`).join('')}</div>`;
+  }
+  return `<div class="shell"><aside class="side"><div class="logo"><span>Spot Scout</span><button data-navclose="1" aria-label="Close menu">${ic('x', 18)}</button></div><div class="grp">Explore</div>${navItems()}</aside><div class="main"><header class="hdr"><span class="t">${title}</span><span class="store">${badge}</span><span class="av" title="${esc(me)}">${initials(me)}</span></header>${inner}</div></div>`;
+}
+function navItems(){
+  return NAV.map(([k, l, i]) => `<button class="ni ${scr === k ? 'on' : ''}" data-nav="${k}">${ic(i)}<span>${l}</span></button>`).join('');
+}
+function initials(n){ return n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+
+/* ---------- screens ---------- */
+function mapHomeScreen(){
+  const card = SPOTS.find(s => s.name === selSpot) || SPOTS[0];
+  const cls = { green: 'g', amber: 'a', red: 'r', gray: 'i' }[card.crowd];
+  const pinHtml = SPOTS.map(s => {
+    const c = { green: 'g', amber: 'a', red: 'r', gray: 'i' }[s.crowd];
+    const off = s === card ? 0 : (s.i * 7);
+    return `<g class="pin ${s.crowd}" transform="translate(${140 + Math.sin(s.i), 150 + off})" onclick="app.setSpot(${s.i})"><circle class="dot" cx="0" cy="0" r="6"/><circle cx="0" cy="0" r="10" fill="none" stroke="var(--ok)" stroke-width="2" stroke-opacity="${s.crowd === 'green' ? 0.35 : s.crowd === 'amber' ? 0.35 : 0.35}"/></g>`;
+  }).join('');
+  return `
+    <div class="card soft">
+      <div class="lbl">Search spot, city or state</div>
+      <div style="display:flex;gap:6px"><input class="field" id="mapsearch" placeholder="e.g. Taj Mahal, Jaipur…" value=""><button class="btn pri sm" data-act="search">Search</button></div>
+      <div class="chips">${['All', 'Monuments', 'Temples', 'Forts', 'Palaces', 'Beaches'].map(x => `<button class="chip" data-cat="${x}" aria-pressed="false">${x}</button>`).join('')}</div>
+    </div>
+    <div class="map-wrap"><svg class="map-svg" viewBox="0 0 369 330" preserveAspectRatio="xMidYMid slice">
+      <path class="india" d="M108,34 C120,26 150,28 174,36 C200,46 228,42 252,52 C276,64 292,86 288,112 C284,138 272,162 292,184 C300,208 304,240 288,268 C272,286 252,296 230,304 C208,312 180,304 160,294 C140,284 126,270 116,252 C106,234 100,212 106,192 C110,170 120,152 130,138 C142,122 156,108 168,100 C182,90 196,82 208,76 C222,68 236,52 248,44 C240,40 220,40 200,44 C180,48 158,44 134,42 C110,40 94,40 82,46 C68,52 58,60 54,72 C50,86 50,104 54,120 C58,140 66,160 76,180 C86,200 98,222 108,242 C116,260 122,278 130,294 C138,310 152,320 168,322 C186,324 206,318 224,308 C242,296 256,280 262,262 C268,242 266,220 258,198 C250,176 242,154 236,136 C228,110 222,92 216,80 C204,64 186,50 166,42 C152,38 130,36 116,36 C102,36 90,36 100,34" />
+      ${pinHtml}
+    </svg></div>
+    <div class="spot-card" id="peek">
+      <div class="name">${esc(card.name)}, ${esc(card.city)}</div>
+      <div class="loc">${esc(card.state)} · ${esc(card.category)}</div>
+      <div class="status">
+        <div class="tag ${cls}">${card.crowd.charAt(0).toUpperCase() + card.crowd.slice(1)} crowd</div>
+        <div class="meta">${card.fresh}</div>
+        <div class="queue">${card.wait}</div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost sm" data-act="toggleSave">${saved.includes(card.name) ? 'Saved' : 'Save'}</button>
+        <button class="btn pri sm" data-act="viewDetail">View details</button>
+      </div>
+    </div>
+  `;
+}
+
+function spotDetailScreen(){
+  const card = SPOTS.find(s => s.name === selSpot) || SPOTS[0];
+  const cls = { green: 'g', amber: 'a', red: 'r', gray: 'i' }[card.crowd];
+  const isSaved = saved.includes(card.name);
+  const isFollowed = followed.includes(card.name);
+  const altHtml = card.crowd === 'red' || card.crowd === 'gray'
+    ? `<div class="alt-row"><strong>Nearby less-crowded:</strong> ${ALTS.map(a => `${esc(a.name)} (${a.crowd.charAt(0).toUpperCase() + a.crowd.slice(1)} · ${a.dist})`).join(' · ')}</div>`
+    : '';
+  const reportsHtml = REPORTS.map(r => `<div class="report"><div class="dot"></div><div><div class="txt">${esc(r.txt)}</div><div class="who">${esc(r.who)}</div></div></div>`).join('');
+  return `
+    <div class="spot-card">
+      <div class="name">${esc(card.name)}, ${esc(card.city)}</div>
+      <div class="loc">${esc(card.state)} · ${esc(card.category)}</div>
+      <div class="status">
+        <div class="tag ${cls}">${card.crowd.charAt(0).toUpperCase() + card.crowd.slice(1)} crowd</div>
+        <div class="meta">${card.fresh}</div>
+        <div class="queue">${card.wait}</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="title">Best time to visit</div>
+      <div class="besttime" style="display:flex;flex-direction:column;gap:6px">
+        <div class="bt">Best time tomorrow · 7–9 AM</div>
+        <svg class="spark" viewBox="0 0 320 70"><path d="M8,44 Q40,20 72,38 T136,42 T200,30 T264,50 T312,46" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><circle cx="312" cy="46" r="3" fill="var(--accent)"/></svg>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="title">On-ground reports</div>
+      <div class="reports">${reportsHtml}</div>
+      ${guest ? `<div class="note n" style="margin-top:8px"><div style="font-size:13px">Sign in to submit a crowd or condition report.</div><button class="btn pri sm" data-act="toSignIn">Sign in</button></div>` : `<div class="card soft" style="margin-top:8px"><div class="lbl">Submit a report</div><div style="display:flex;gap:6px"><button class="btn ghost sm" data-act="reportCrowd">Crowd level</button><button class="btn ghost sm" data-act="reportCond">Condition</button></div></div>`}
+    </div>
+    <div class="detail-section">
+      <div class="title">Info cards</div>
+      <div class="grid2">
+        <div class="infocard"><div class="t">Entry fee</div><div class="v">${card.fee} <span>${card.feeSub}</span></div></div>
+        <div class="infocard"><div class="t">Parking</div><div class="v">${card.parking} <span>${card.parkSub}</span></div></div>
+        <div class="infocard"><div class="t">Fuel station</div><div class="v">${card.fuel} <span>${card.fuelSub}</span></div></div>
+        <div class="infocard"><div class="t">Stay</div><div class="v">${card.stay} <span>${card.staySub}</span></div></div>
+      </div>
+    </div>
+    ${altHtml}
+    <div class="actions">
+      <button class="btn ${isSaved ? 'ok' : 'pri'}" data-act="toggleSave">${isSaved ? 'Saved to wishlist' : 'Save to wishlist'}</button>
+      <button class="btn ghost" data-act="reportIssue">Report incorrect info</button>
+      <button class="btn ${isFollowed ? 'ok' : 'ghost'}" data-act="toggleFollow">${isFollowed ? 'Following' : 'Follow for notifications'}</button>
+    </div>
+  `;
+}
+
+function profileScreen(){
+  const visited = saved.length; // wishlist doubles as visited for demo
+  return `
+    <div class="profile-header">
+      <div class="profile-avatar">${initials(me)}</div>
+      <div class="profile-info"><div class="n">${esc(me)}</div><div class="e">${guest ? 'Guest browsing — sign in to save & vote' : 'you@example.com'}</div></div>
+    </div>
+    <div class="plist">
+      <div class="item"><div class="t">Visited places</div><div class="s">${visited} visits</div></div>
+      <div class="item"><div class="t">Saved / wishlist</div><div class="s">${saved.length} saved</div></div>
+      <div class="item"><div class="t">Alerts</div><div class="s">${notifications ? 'On' : 'Off'}</div></div>
+    </div>
+    <div class="empty" style="display:${guest ? 'block' : 'none'}">Sign in to see your visited places, saved spots, and spot alerts.</div>
+    ${!guest ? `
+      <div class="card soft" style="margin-top:12px">
+        <div class="lbl">Your saved spots</div>
+        ${saved.map(name => `<div class="item"><div class="t">${esc(name)}</div><div class="s">Saved</div></div>`).join('') || '<div class="small" style="padding:4px 2px">No saved spots yet.</div>'}
+      </div>
+    ` : ''}
+  `;
+}
+
+function settingsScreen(){
+  return `
+    <div class="section">
+      <h3>Account</h3>
+      <button class="btn ${guest ? 'pri' : 'ghost'}" data-act="toggleGuest">${guest ? 'Sign in' : 'Sign out'}</button>
+    </div>
+    <div class="section">
+      <h3>App settings</h3>
+      <div class="item"><div class="t">Theme</div><div class="s" id="settings-theme">System</div></div>
+      <div class="item"><div class="t">Language</div><div class="s">English</div></div>
+      <div class="item"><div class="t">Spot notifications</div><div class="s">${notifications ? 'On' : 'Off'}</div></div>
+      ${guest ? `<div class="note n" style="margin-top:8px"><div style="font-size:13px">Sign in to receive spot notifications and save places.</div><button class="btn pri sm" data-act="toSignIn">Sign in</button></div>` : ''}
+    </div>
+  `;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.getElementById('dev').className = 'dev ' + dev;
+  let inner = scr === 'map-home' ? mapHomeScreen() : scr === 'spot-detail' ? spotDetailScreen() : scr === 'profile' ? profileScreen() : settingsScreen();
+  if (toast) inner += `<div class="toast"><span style="flex:1">${esc(toast.msg)}</span>${toast.undo ? '<button data-act="undo">Undo</button>' : ''}</div>`;
+  document.getElementById('screen').innerHTML = shell(inner);
+  document.querySelectorAll('#scrsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.scr === scr));
+  document.querySelectorAll('#devsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dev === dev));
+  document.getElementById('who').innerHTML = SPOTS.map(s => `<option value="${s.name}"${s.name === selSpot ? ' selected' : ''}>${esc(s.name)} (${esc(s.state)})</option>`).join('');
+}
+
+/* ---------- app actions ---------- */
+window.app = {
+  setSpot(i){ selSpot = SPOTS[i].name; scr = 'spot-detail'; render(); },
+  toggleSave(){ const card = SPOTS.find(s => s.name === selSpot); if (!card) return; const idx = saved.indexOf(card.name); if (idx >= 0) saved.splice(idx, 1); else saved.push(card.name); flash(saved.includes(card.name) ? 'Saved to wishlist' : 'Removed from wishlist'); render(); },
+  viewDetail(){ scr = 'spot-detail'; render(); },
+  toggleFollow(){ const card = SPOTS.find(s => s.name === selSpot); if (!card) return; const idx = followed.indexOf(card.name); if (idx >= 0) followed.splice(idx, 1); else followed.push(card.name); flash(followed.includes(card.name) ? 'Notifications on' : 'Notifications off'); render(); },
+  toggleGuest(){ guest = !guest; flash(guest ? 'Guest browsing' : 'Signed in'); render(); },
+  reset(){ saved = []; followed = []; notifications = false; guest = true; scr = 'map-home'; selSpot = null; render(); },
+  alert(m){ flash(m); },
+  reportCrowd(){ flash('Crowd report submitted — thank you.'); },
+  reportCond(){ flash('Condition report submitted — thank you.'); },
+  reportIssue(){ flash('Incorrect-info report sent.'); },
+  toSignIn(){ guest = false; me = 'Signed-in traveller'; flash('Signed in'); render(); },
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.scr) { scr = d.scr; selSpot = null; return render(); }
+  if (d.dev) { dev = d.dev; return render(); }
+  if (d.nav) { scr = d.nav; selSpot = d.nav === 'spot-detail' && !selSpot ? SPOTS[0].name : selSpot; return render(); }
+  if (d.navopen) { /* drawer open — phone mock doesn't use drawer, ignore */ return render(); }
+  if (d.navclose) { return render(); }
+  if (d.cat) { /* category filter — visual only */ return render(); }
+  if (d.act === 'search'){ const v = document.getElementById('mapsearch').value.trim(); const s = SPOTS.find(x => x.name.toLowerCase().includes(v.toLowerCase()) || x.city.toLowerCase().includes(v.toLowerCase()) || x.state.toLowerCase().includes(v.toLowerCase())); if(s){ selSpot = s.name; scr = 'spot-detail'; } flash(s ? `Found ${s.name}` : 'No spot found'); return render(); }
+  if (d.act === 'toggleSave'){ app.toggleSave(); return; }
+  if (d.act === 'viewDetail'){ app.viewDetail(); return; }
+  if (d.act === 'toggleFollow'){ app.toggleFollow(); return; }
+  if (d.act === 'toggleGuest'){ app.toggleGuest(); return; }
+  if (d.act === 'reset'){ app.reset(); return; }
+  if (d.act === 'reportCrowd'){ app.reportCrowd(); return; }
+  if (d.act === 'reportCond'){ app.reportCond(); return; }
+  if (d.act === 'reportIssue'){ app.reportIssue(); return; }
+  if (d.act === 'toSignIn'){ app.toSignIn(); return; }
+  if (d.act === 'undo'){ if (undoFn) { undoFn(); undoFn = null; } toast = null; return render(); }
+  render();
+});
+
+document.getElementById('simGreen').addEventListener('click', () => { SPOTS.forEach(s => s.crowd = 'green'); render(); });
+document.getElementById('simAmber').addEventListener('click', () => { SPOTS.forEach(s => s.crowd = 'amber'); render(); });
+document.getElementById('simRed').addEventListener('click', () => { SPOTS.forEach(s => s.crowd = 'red'); render(); });
+document.getElementById('simGray').addEventListener('click', () => { SPOTS.forEach(s => s.crowd = 'gray'); render(); });
+document.getElementById('simSave').addEventListener('click', () => { app.toggleSave(); });
+document.getElementById('simGuest').addEventListener('click', () => { app.toggleGuest(); });
+document.getElementById('simTheme').addEventListener('click', () => {
+  const root = document.documentElement, cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark'; root.dataset.theme = next;
+  try { localStorage.setItem('spot-scout-theme', next); } catch (e) {}
+  render();
+});
+try { const th = localStorage.getItem('spot-scout-theme'); if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th; } catch (e) {}
+render();
+</script>
+</body></html>
