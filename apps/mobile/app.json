@@ -3,13 +3,12 @@
     "name": "Spot Scout",
     "slug": "spot-scout",
     "version": "1.0.0",
+    "scheme": "spotscout",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
+      "package": "com.yalidigitals.spotscout",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,6 +22,15 @@
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.yalidigitals.spotscout",
+      "supportsTablet": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
   }
 }
