@@ -29,8 +29,14 @@
     },
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "57123aeb-c7cf-43ef-bd00-93a053f47792"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
       }
-    }
+    },
+    "owner": "yali_digitals"
   }
 }
